@@ -6,6 +6,17 @@ signal estres_cambiado(nuevo_valor: float)
 
 var tiene_audifonos: bool = false
 var audifonos_activos: bool = false
+var fase_audifonos: String = "bloqueados":
+	set(valor):
+		fase_audifonos = valor
+		if is_node_ready():
+			_actualizar_hud()
+var en_escondite: bool = false:
+	set(valor):
+		en_escondite = valor
+		if is_node_ready():
+			_actualizar_hud()
+
 var estres: float = 35.0
 const ESTRES_MIN: float = 0.0
 const ESTRES_MAX: float = 100.0
@@ -13,6 +24,10 @@ const ESTRES_MAX: float = 100.0
 const DURACION_AUDIFONOS: float = 5.0
 const REDUCCION_TOTAL_AUDIFONOS: float = 10.0
 const COOLDOWN_AUDIFONOS: float = 10.0
+
+const RUTA_AMBIENTE_CASA: String = "res://assets/audio/sfx/ambiente_casa.wav"
+const VOLUMEN_AMBIENTE_NORMAL: float = -6.0
+const VOLUMEN_AMBIENTE_AUDIFONOS: float = -18.0
 
 var _tiempo_uso_restante: float = 0.0
 var _tiempo_cooldown_restante: float = 0.0
@@ -27,9 +42,14 @@ var _capa_transicion: CanvasLayer
 var _rect_negro: ColorRect
 var _label_fin: Label
 var _sfx_player: AudioStreamPlayer
+var _ambiente_player: AudioStreamPlayer
+var _tween_ambiente: Tween
 
 # HUD de Estrés y Audífonos
 var _capa_hud: CanvasLayer
+var _rect_destello: ColorRect
+var _tween_destello: Tween
+var _tween_aviso_audifonos: Tween
 var _barra_estres: ProgressBar
 var _fill_barra: StyleBoxFlat
 var _label_estres: Label
@@ -40,12 +60,55 @@ func _ready() -> void:
 	_crear_transicion()
 	_sfx_player = AudioStreamPlayer.new()
 	add_child(_sfx_player)
+	_configurar_ambiente()
 	_actualizar_hud()
+
+func _configurar_ambiente() -> void:
+	_ambiente_player = AudioStreamPlayer.new()
+	_ambiente_player.volume_db = VOLUMEN_AMBIENTE_NORMAL
+	add_child(_ambiente_player)
+	if ResourceLoader.exists(RUTA_AMBIENTE_CASA):
+		var stream = load(RUTA_AMBIENTE_CASA)
+		if stream is AudioStream:
+			_ambiente_player.stream = stream
+			if not _tiene_loop_configurado(stream):
+				if not _ambiente_player.finished.is_connected(_on_ambiente_finished):
+					_ambiente_player.finished.connect(_on_ambiente_finished)
+			_ambiente_player.play()
+
+func _tiene_loop_configurado(stream: AudioStream) -> bool:
+	if stream is AudioStreamWAV:
+		return stream.loop_mode != AudioStreamWAV.LOOP_DISABLED
+	if "loop" in stream:
+		return bool(stream.get("loop"))
+	return false
+
+func _on_ambiente_finished() -> void:
+	if _ambiente_player and _ambiente_player.stream and not _tiene_loop_configurado(_ambiente_player.stream):
+		_ambiente_player.play()
+
+func _actualizar_volumen_ambiente(suave: bool = true) -> void:
+	if not _ambiente_player:
+		return
+	var destino_db = VOLUMEN_AMBIENTE_AUDIFONOS if audifonos_activos else VOLUMEN_AMBIENTE_NORMAL
+	if _tween_ambiente and _tween_ambiente.is_valid():
+		_tween_ambiente.kill()
+	if suave:
+		_tween_ambiente = create_tween()
+		_tween_ambiente.tween_property(_ambiente_player, "volume_db", destino_db, 0.3)
+	else:
+		_ambiente_player.volume_db = destino_db
 
 func _crear_hud() -> void:
 	_capa_hud = CanvasLayer.new()
 	_capa_hud.layer = 20
 	add_child(_capa_hud)
+
+	_rect_destello = ColorRect.new()
+	_rect_destello.color = Color(0.82, 0.16, 0.20, 0.0)
+	_rect_destello.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rect_destello.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_capa_hud.add_child(_rect_destello)
 
 	var panel = PanelContainer.new()
 	panel.position = Vector2(20, 18)
@@ -123,12 +186,13 @@ func _process(delta: float) -> void:
 		var paso = minf(delta, _tiempo_uso_restante)
 		_tiempo_uso_restante -= paso
 		var tasa = REDUCCION_TOTAL_AUDIFONOS / DURACION_AUDIFONOS
-		cambiar_estres(-tasa * paso)
+		cambiar_estres(-tasa * paso, false)
 
 		if _tiempo_uso_restante <= 0.0:
 			audifonos_activos = false
 			_tiempo_uso_restante = 0.0
 			_tiempo_cooldown_restante = COOLDOWN_AUDIFONOS
+			_actualizar_volumen_ambiente(true)
 			audifonos_estado_cambiado.emit(false)
 		_actualizar_hud()
 	elif _tiempo_cooldown_restante > 0.0:
@@ -143,12 +207,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		if tiene_audifonos and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
 			usar_audifonos()
 
-func cambiar_estres(delta_valor: float) -> void:
+func cambiar_estres(delta_valor: float, mostrar_destello: bool = true) -> void:
 	var nuevo = clampf(estres + delta_valor, ESTRES_MIN, ESTRES_MAX)
 	if not is_equal_approx(nuevo, estres):
+		var subio = nuevo > estres
 		estres = nuevo
+		if mostrar_destello:
+			_mostrar_destello_estres(subio)
 		estres_cambiado.emit(estres)
 		_actualizar_hud()
+
+func _mostrar_destello_estres(subio: bool) -> void:
+	if not _rect_destello:
+		return
+	if _tween_destello and _tween_destello.is_valid():
+		_tween_destello.kill()
+	if subio:
+		_rect_destello.color = Color(0.82, 0.16, 0.20, 0.28)
+	else:
+		_rect_destello.color = Color(0.20, 0.75, 0.42, 0.24)
+	_tween_destello = create_tween()
+	_tween_destello.tween_property(_rect_destello, "color:a", 0.0, 0.38).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+func _resaltar_aviso_audifonos() -> void:
+	if not _label_audifonos:
+		return
+	if _tween_aviso_audifonos and _tween_aviso_audifonos.is_valid():
+		_tween_aviso_audifonos.kill()
+	_label_audifonos.modulate = Color(1.35, 1.15, 0.85, 1.0)
+	_tween_aviso_audifonos = create_tween()
+	_tween_aviso_audifonos.tween_property(_label_audifonos, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
 
 func _actualizar_hud() -> void:
 	if not _barra_estres:
@@ -169,9 +257,15 @@ func _actualizar_hud() -> void:
 	elif audifonos_activos:
 		_label_audifonos.text = "Audífonos: ACTIVOS (%.1fs)" % _tiempo_uso_restante
 		_label_audifonos.add_theme_color_override("font_color", Color(0.486, 0.78, 0.88, 1.0))
+	elif fase_audifonos == "bloqueados":
+		_label_audifonos.text = "Audífonos: Guardados"
+		_label_audifonos.add_theme_color_override("font_color", Color(0.58, 0.65, 0.73, 0.9))
 	elif _tiempo_cooldown_restante > 0.0:
 		_label_audifonos.text = "Audífonos: Enfriando (%.0fs)" % ceil(_tiempo_cooldown_restante)
 		_label_audifonos.add_theme_color_override("font_color", Color(0.76, 0.56, 0.30, 0.95))
+	elif fase_audifonos == "solo_escondite" and not en_escondite:
+		_label_audifonos.text = "Audífonos: Solo en escondite"
+		_label_audifonos.add_theme_color_override("font_color", Color(0.65, 0.62, 0.55, 0.9))
 	else:
 		_label_audifonos.text = "Audífonos: Listos [Q para usar -10%]"
 		_label_audifonos.add_theme_color_override("font_color", Color(0.72, 0.80, 0.86, 0.95))
@@ -187,15 +281,27 @@ func equipar_audifonos() -> void:
 	audifonos_activos = false
 	_tiempo_uso_restante = 0.0
 	_tiempo_cooldown_restante = 0.0
+	_actualizar_volumen_ambiente(false)
 	reproducir_sfx("res://assets/audio/sfx/sfx_equipar_audifonos.wav", -6.0)
 	audifonos_equipados.emit()
 	_actualizar_hud()
 
 func usar_audifonos() -> void:
-	if not tiene_audifonos or audifonos_activos or _tiempo_cooldown_restante > 0.0:
+	if not tiene_audifonos or audifonos_activos:
+		return
+	if fase_audifonos == "bloqueados":
+		_actualizar_hud()
+		_resaltar_aviso_audifonos()
+		return
+	if fase_audifonos == "solo_escondite" and not en_escondite:
+		_actualizar_hud()
+		_resaltar_aviso_audifonos()
+		return
+	if _tiempo_cooldown_restante > 0.0:
 		return
 	audifonos_activos = true
 	_tiempo_uso_restante = DURACION_AUDIFONOS
+	_actualizar_volumen_ambiente(true)
 	reproducir_sfx("res://assets/audio/sfx/sfx_equipar_audifonos.wav", -9.0)
 	audifonos_estado_cambiado.emit(true)
 	_actualizar_hud()
@@ -227,6 +333,11 @@ func mostrar_fin_prototipo() -> void:
 	if esta_en_transicion:
 		return
 	esta_en_transicion = true
+	if audifonos_activos:
+		audifonos_activos = false
+		_tiempo_uso_restante = 0.0
+		_actualizar_volumen_ambiente(true)
+		audifonos_estado_cambiado.emit(false)
 	_capa_hud.visible = false
 	reproducir_sfx("res://assets/audio/sfx/sfx_abrir_puerta.wav", -8.0)
 
@@ -242,8 +353,15 @@ func reiniciar_prototipo() -> void:
 	_label_fin.visible = false
 	tiene_audifonos = false
 	audifonos_activos = false
+	fase_audifonos = "bloqueados"
+	en_escondite = false
 	_tiempo_uso_restante = 0.0
 	_tiempo_cooldown_restante = 0.0
+	_actualizar_volumen_ambiente(false)
+	if _tween_destello and _tween_destello.is_valid():
+		_tween_destello.kill()
+	if _rect_destello:
+		_rect_destello.color.a = 0.0
 	estres = 35.0
 	hablo_con_npc = false
 	is_dialog = false

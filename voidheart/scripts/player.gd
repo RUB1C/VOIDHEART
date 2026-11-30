@@ -41,7 +41,7 @@ func _configurar_sonido_pasos() -> void:
 		if ResourceLoader.exists(r):
 			randomizer.add_stream(-1, load(r))
 	sonido_pasos.stream = randomizer
-	sonido_pasos.volume_db = -10.0
+	sonido_pasos.volume_db = -2.0
 
 func _on_audifonos_estado_cambiado(activo: bool) -> void:
 	if luz_audifonos:
