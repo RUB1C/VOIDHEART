@@ -9,6 +9,8 @@ var audifonos_activos: bool = false
 var fase_audifonos: String = "bloqueados":
 	set(valor):
 		fase_audifonos = valor
+		if valor == "libres":
+			_tiempo_cooldown_restante = 0.0
 		if is_node_ready():
 			_actualizar_hud()
 var en_escondite: bool = false:
@@ -31,10 +33,13 @@ const VOLUMEN_AMBIENTE_AUDIFONOS: float = -18.0
 
 var _tiempo_uso_restante: float = 0.0
 var _tiempo_cooldown_restante: float = 0.0
+var _calma_total_activa: bool = false
+var _tasa_calma_total: float = 8.0
 
 var is_dialog: bool = false
 var hablo_con_npc: bool = false
 var persecucion_completada: bool = false
+var despertar_mostrado: bool = false
 var esta_en_transicion: bool = false
 var spawn_id: String = "inicio"
 var prototipo_finalizado: bool = false
@@ -55,6 +60,9 @@ var _barra_estres: ProgressBar
 var _fill_barra: StyleBoxFlat
 var _label_estres: Label
 var _label_audifonos: Label
+var _panel_aviso_hud: PanelContainer
+var _label_aviso_hud: Label
+var _tween_aviso_hud: Tween
 
 func _ready() -> void:
 	_crear_hud()
@@ -157,6 +165,31 @@ func _crear_hud() -> void:
 	_label_audifonos.add_theme_color_override("font_color", Color(0.55, 0.62, 0.70, 0.9))
 	vbox.add_child(_label_audifonos)
 
+	_panel_aviso_hud = PanelContainer.new()
+	_panel_aviso_hud.visible = false
+	_panel_aviso_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel_aviso_hud.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_panel_aviso_hud.offset_left = -260.0
+	_panel_aviso_hud.offset_right = 260.0
+	_panel_aviso_hud.offset_top = -92.0
+	_panel_aviso_hud.offset_bottom = -46.0
+
+	var style_aviso = StyleBoxFlat.new()
+	style_aviso.bg_color = Color(0.043, 0.055, 0.078, 0.90)
+	style_aviso.border_color = Color(0.486, 0.62, 0.698, 0.68)
+	style_aviso.set_border_width_all(1)
+	style_aviso.set_corner_radius_all(6)
+	style_aviso.set_content_margin_all(10)
+	_panel_aviso_hud.add_theme_stylebox_override("panel", style_aviso)
+	_capa_hud.add_child(_panel_aviso_hud)
+
+	_label_aviso_hud = Label.new()
+	_label_aviso_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label_aviso_hud.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label_aviso_hud.add_theme_font_size_override("font_size", 14)
+	_label_aviso_hud.add_theme_color_override("font_color", Color(0.86, 0.91, 0.96, 1.0))
+	_panel_aviso_hud.add_child(_label_aviso_hud)
+
 func _crear_transicion() -> void:
 	_capa_transicion = CanvasLayer.new()
 	_capa_transicion.layer = 100
@@ -184,18 +217,30 @@ func _process(delta: float) -> void:
 		return
 
 	if audifonos_activos:
-		var paso = minf(delta, _tiempo_uso_restante)
-		_tiempo_uso_restante -= paso
-		var tasa = REDUCCION_TOTAL_AUDIFONOS / DURACION_AUDIFONOS
-		cambiar_estres(-tasa * paso, false)
+		if _calma_total_activa:
+			cambiar_estres(-_tasa_calma_total * delta, false)
+			_tiempo_uso_restante = estres / maxf(_tasa_calma_total, 0.1)
+			if estres <= 0.0:
+				audifonos_activos = false
+				_calma_total_activa = false
+				_tiempo_uso_restante = 0.0
+				_tiempo_cooldown_restante = 0.0
+				_actualizar_volumen_ambiente(true)
+				audifonos_estado_cambiado.emit(false)
+			_actualizar_hud()
+		else:
+			var paso = minf(delta, _tiempo_uso_restante)
+			_tiempo_uso_restante -= paso
+			var tasa = REDUCCION_TOTAL_AUDIFONOS / DURACION_AUDIFONOS
+			cambiar_estres(-tasa * paso, false)
 
-		if _tiempo_uso_restante <= 0.0:
-			audifonos_activos = false
-			_tiempo_uso_restante = 0.0
-			_tiempo_cooldown_restante = COOLDOWN_AUDIFONOS
-			_actualizar_volumen_ambiente(true)
-			audifonos_estado_cambiado.emit(false)
-		_actualizar_hud()
+			if _tiempo_uso_restante <= 0.0:
+				audifonos_activos = false
+				_tiempo_uso_restante = 0.0
+				_tiempo_cooldown_restante = COOLDOWN_AUDIFONOS
+				_actualizar_volumen_ambiente(true)
+				audifonos_estado_cambiado.emit(false)
+			_actualizar_hud()
 	elif _tiempo_cooldown_restante > 0.0:
 		_tiempo_cooldown_restante = maxf(0.0, _tiempo_cooldown_restante - delta)
 		_actualizar_hud()
@@ -210,6 +255,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func cambiar_estres(delta_valor: float, mostrar_destello: bool = true) -> void:
 	var nuevo = clampf(estres + delta_valor, ESTRES_MIN, ESTRES_MAX)
+	if nuevo < 0.05:
+		nuevo = 0.0
 	if not is_equal_approx(nuevo, estres):
 		var subio = nuevo > estres
 		estres = nuevo
@@ -220,12 +267,27 @@ func cambiar_estres(delta_valor: float, mostrar_destello: bool = true) -> void:
 
 func establecer_estres(nuevo_valor: float, mostrar_destello: bool = false) -> void:
 	var nuevo = clampf(nuevo_valor, ESTRES_MIN, ESTRES_MAX)
+	if nuevo < 0.05:
+		nuevo = 0.0
 	var subio = nuevo > estres
 	estres = nuevo
 	if mostrar_destello:
 		_mostrar_destello_estres(subio)
 	estres_cambiado.emit(estres)
 	_actualizar_hud()
+
+func mostrar_aviso_hud(mensaje: String, duracion: float = 2.8) -> void:
+	if not _panel_aviso_hud or not _label_aviso_hud:
+		return
+	if _tween_aviso_hud and _tween_aviso_hud.is_valid():
+		_tween_aviso_hud.kill()
+	_label_aviso_hud.text = mensaje
+	_panel_aviso_hud.modulate.a = 1.0
+	_panel_aviso_hud.visible = true
+	_tween_aviso_hud = create_tween()
+	_tween_aviso_hud.tween_interval(duracion)
+	_tween_aviso_hud.tween_property(_panel_aviso_hud, "modulate:a", 0.0, 0.45)
+	_tween_aviso_hud.tween_callback(func(): _panel_aviso_hud.visible = false)
 
 func _mostrar_destello_estres(subio: bool) -> void:
 	if not _rect_destello:
@@ -276,6 +338,13 @@ func _actualizar_hud() -> void:
 	elif fase_audifonos == "solo_escondite" and not en_escondite:
 		_label_audifonos.text = "Audífonos: Solo en escondite"
 		_label_audifonos.add_theme_color_override("font_color", Color(0.65, 0.62, 0.55, 0.9))
+	elif persecucion_completada and fase_audifonos == "libres":
+		if estres <= 0.0:
+			_label_audifonos.text = "Audífonos: En calma [Listo para salir]"
+			_label_audifonos.add_theme_color_override("font_color", Color(0.486, 0.78, 0.88, 0.95))
+		else:
+			_label_audifonos.text = "Audífonos: Listos [Q para calmar a 0%]"
+			_label_audifonos.add_theme_color_override("font_color", Color(0.72, 0.80, 0.86, 0.95))
 	else:
 		_label_audifonos.text = "Audífonos: Listos [Q para usar -10%]"
 		_label_audifonos.add_theme_color_override("font_color", Color(0.72, 0.80, 0.86, 0.95))
@@ -289,6 +358,7 @@ func reproducir_sfx(ruta_audio: String, volumen_db: float = -6.0) -> void:
 func equipar_audifonos() -> void:
 	tiene_audifonos = true
 	audifonos_activos = false
+	_calma_total_activa = false
 	_tiempo_uso_restante = 0.0
 	_tiempo_cooldown_restante = 0.0
 	_actualizar_volumen_ambiente(false)
@@ -302,6 +372,20 @@ func usar_audifonos(forzar: bool = false) -> void:
 		_tiempo_cooldown_restante = 0.0
 	if not tiene_audifonos or audifonos_activos:
 		return
+	if persecucion_completada and fase_audifonos == "libres" and not forzar:
+		if estres <= 0.0:
+			_actualizar_hud()
+			return
+		_calma_total_activa = true
+		_tiempo_cooldown_restante = 0.0
+		_tasa_calma_total = maxf(7.5, estres / DURACION_AUDIFONOS)
+		_tiempo_uso_restante = estres / _tasa_calma_total
+		audifonos_activos = true
+		_actualizar_volumen_ambiente(true)
+		reproducir_sfx("res://assets/audio/sfx/sfx_equipar_audifonos.wav", -9.0)
+		audifonos_estado_cambiado.emit(true)
+		_actualizar_hud()
+		return
 	if not forzar:
 		if fase_audifonos == "bloqueados":
 			_actualizar_hud()
@@ -313,6 +397,7 @@ func usar_audifonos(forzar: bool = false) -> void:
 			return
 		if _tiempo_cooldown_restante > 0.0:
 			return
+	_calma_total_activa = false
 	audifonos_activos = true
 	_tiempo_uso_restante = DURACION_AUDIFONOS
 	_actualizar_volumen_ambiente(true)
@@ -323,6 +408,7 @@ func usar_audifonos(forzar: bool = false) -> void:
 func detener_audifonos(iniciar_cooldown: bool = false) -> void:
 	if audifonos_activos:
 		audifonos_activos = false
+		_calma_total_activa = false
 		_tiempo_uso_restante = 0.0
 		if iniciar_cooldown:
 			_tiempo_cooldown_restante = COOLDOWN_AUDIFONOS
@@ -373,10 +459,14 @@ func mostrar_fin_prototipo() -> void:
 	prototipo_finalizado = true
 
 func reiniciar_prototipo() -> void:
+	esta_en_transicion = true
+	if _rect_negro:
+		_rect_negro.modulate.a = 1.0
 	prototipo_finalizado = false
 	_label_fin.visible = false
 	tiene_audifonos = false
 	audifonos_activos = false
+	_calma_total_activa = false
 	fase_audifonos = "bloqueados"
 	en_escondite = false
 	_tiempo_uso_restante = 0.0
@@ -386,9 +476,14 @@ func reiniciar_prototipo() -> void:
 		_tween_destello.kill()
 	if _rect_destello:
 		_rect_destello.color.a = 0.0
+	if _tween_aviso_hud and _tween_aviso_hud.is_valid():
+		_tween_aviso_hud.kill()
+	if _panel_aviso_hud:
+		_panel_aviso_hud.visible = false
 	estres = 35.0
 	hablo_con_npc = false
 	persecucion_completada = false
+	despertar_mostrado = false
 	is_dialog = false
 	spawn_id = "inicio"
 	_capa_hud.visible = true

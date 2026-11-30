@@ -9,11 +9,14 @@ enum Estado {
 }
 
 const ESCENA_CABINA: PackedScene = preload("res://scenes/objects/cabina_escondite.tscn")
-const INTERVALO_ESTRES_CALLE: float = 10.0
+const INTERVALO_ESTRES_CALLE: float = 6.5
 const AUMENTO_ESTRES_CALLE: float = 5.0
-const TIEMPO_LIMITE_QTE: float = 4.0
+const CANTIDAD_FLECHAS_QTE: int = 6
+const TIEMPO_LIMITE_QTE: float = 3.2
+const DISTANCIA_MIN_CABINAS: float = 2620.0
+const DISTANCIA_MAX_CABINAS: float = 2860.0
 const UMBRAL_VICTORIA_ESTRES: float = 40.0
-const ESTRES_INICIAL_CRISIS: float = 55.0
+const ESTRES_INICIAL_CRISIS: float = 70.0
 
 const FLECHAS_POSIBLES: Array[int] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 const SIMBOLOS_FLECHAS: Dictionary = {
@@ -31,7 +34,7 @@ const SIMBOLOS_FLECHAS: Dictionary = {
 
 var _estado: Estado = Estado.CORRIENDO
 var _timer_estres_calle: float = 0.0
-var _proxima_cabina_x: float = 1280.0
+var _proxima_cabina_x: float = 2420.0
 var _cabina_actual: Area2D = null
 var _intensidad_shader_actual: float = 0.0
 var _esperando_reintento: bool = false
@@ -76,7 +79,7 @@ func _ready() -> void:
 	_construir_ui_escena()
 
 	if perseguidor and player:
-		perseguidor.global_position = Vector2(player.global_position.x - 365.0, player.global_position.y)
+		perseguidor.global_position = Vector2(player.global_position.x - 440.0, player.global_position.y)
 		perseguidor.configurar_objetivo(player)
 		if not perseguidor.jugador_alcanzado.is_connected(_on_perseguidor_alcanzo_jugador):
 			perseguidor.jugador_alcanzado.connect(_on_perseguidor_alcanzo_jugador)
@@ -127,14 +130,14 @@ func _construir_ui_escena() -> void:
 	tween_aviso.tween_interval(6.5)
 	tween_aviso.tween_property(_label_aviso_superior, "modulate:a", 0.0, 1.2)
 
-	# Panel central del minijuego de 4 flechas
+	# Panel central del minijuego de 6 flechas
 	_panel_qte = PanelContainer.new()
 	_panel_qte.visible = false
-	_panel_qte.custom_minimum_size = Vector2(340, 168)
+	_panel_qte.custom_minimum_size = Vector2(426, 168)
 	_panel_qte.set_anchors_preset(Control.PRESET_CENTER)
-	_panel_qte.offset_left = -170.0
+	_panel_qte.offset_left = -213.0
 	_panel_qte.offset_top = -84.0
-	_panel_qte.offset_right = 170.0
+	_panel_qte.offset_right = 213.0
 	_panel_qte.offset_bottom = 84.0
 
 	var estilo_panel = StyleBoxFlat.new()
@@ -159,14 +162,14 @@ func _construir_ui_escena() -> void:
 
 	var hbox_flechas = HBoxContainer.new()
 	hbox_flechas.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox_flechas.add_theme_constant_override("separation", 14)
+	hbox_flechas.add_theme_constant_override("separation", 10)
 	vbox.add_child(hbox_flechas)
 
 	_cajas_flechas.clear()
 	_labels_flechas.clear()
-	for i in range(4):
+	for i in range(CANTIDAD_FLECHAS_QTE):
 		var caja = PanelContainer.new()
-		caja.custom_minimum_size = Vector2(56, 56)
+		caja.custom_minimum_size = Vector2(52, 52)
 		caja.add_theme_stylebox_override("panel", _crear_estilo_caja_flecha("pendiente"))
 		hbox_flechas.add_child(caja)
 		_cajas_flechas.append(caja)
@@ -175,7 +178,7 @@ func _construir_ui_escena() -> void:
 		lbl.text = "↑"
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 28)
+		lbl.add_theme_font_size_override("font_size", 26)
 		lbl.add_theme_color_override("font_color", Color(0.84, 0.90, 0.95, 1.0))
 		caja.add_child(lbl)
 		_labels_flechas.append(lbl)
@@ -185,7 +188,7 @@ func _construir_ui_escena() -> void:
 	_barra_tiempo_qte.max_value = TIEMPO_LIMITE_QTE
 	_barra_tiempo_qte.value = TIEMPO_LIMITE_QTE
 	_barra_tiempo_qte.show_percentage = false
-	_barra_tiempo_qte.custom_minimum_size = Vector2(290, 12)
+	_barra_tiempo_qte.custom_minimum_size = Vector2(374, 12)
 
 	var bg_qte = StyleBoxFlat.new()
 	bg_qte.bg_color = Color(0.10, 0.13, 0.18, 1.0)
@@ -241,7 +244,7 @@ func _construir_ui_escena() -> void:
 
 	_label_muerte_subtitulo = Label.new()
 	_label_muerte_subtitulo.visible = false
-	_label_muerte_subtitulo.text = "[R para reintentar la persecución]"
+	_label_muerte_subtitulo.text = "[R para reiniciar desde el inicio]"
 	_label_muerte_subtitulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label_muerte_subtitulo.add_theme_font_size_override("font_size", 20)
 	_label_muerte_subtitulo.add_theme_color_override("font_color", Color(0.486, 0.62, 0.698, 1.0))
@@ -298,7 +301,7 @@ func _process(delta: float) -> void:
 	elif _estado == Estado.EN_QTE:
 		_tiempo_qte_restante -= delta
 		_barra_tiempo_qte.value = maxf(0.0, _tiempo_qte_restante)
-		if _tiempo_qte_restante < 1.35:
+		if _tiempo_qte_restante < 1.15:
 			_fill_tiempo_qte.bg_color = Color(0.80, 0.24, 0.28, 1.0)
 		else:
 			_fill_tiempo_qte.bg_color = Color(0.486, 0.62, 0.698, 1.0)
@@ -321,18 +324,18 @@ func _actualizar_shader_alucinacion(delta: float) -> void:
 func _generar_cabinas_adelante() -> void:
 	if not player or not contenedor_cabinas:
 		return
-	while _proxima_cabina_x < player.global_position.x + 1850.0:
+	while _proxima_cabina_x < player.global_position.x + 3600.0:
 		var cabina = ESCENA_CABINA.instantiate()
 		cabina.position = Vector2(_proxima_cabina_x, 442.0)
 		cabina.solicitar_escondite.connect(_on_cabina_solicitar_escondite)
 		contenedor_cabinas.add_child(cabina)
-		_proxima_cabina_x += randf_range(1180.0, 1480.0)
+		_proxima_cabina_x += randf_range(DISTANCIA_MIN_CABINAS, DISTANCIA_MAX_CABINAS)
 
 func _limpiar_cabinas_atras() -> void:
 	if not player or not contenedor_cabinas:
 		return
 	for hijo in contenedor_cabinas.get_children():
-		if hijo != _cabina_actual and hijo.global_position.x < player.global_position.x - 1350.0:
+		if hijo != _cabina_actual and hijo.global_position.x < player.global_position.x - 2200.0:
 			hijo.queue_free()
 
 func _on_cabina_solicitar_escondite(cabina: Area2D) -> void:
@@ -341,7 +344,7 @@ func _on_cabina_solicitar_escondite(cabina: Area2D) -> void:
 	_cabina_actual = cabina
 	_cabina_actual.marcar_usada()
 
-	# Ocultar a Jhonny en la posición de la cabina e iniciar el minijuego de 4 flechas
+	# Ocultar a Jhonny en la posición de la cabina e iniciar el minijuego de 6 flechas
 	player.global_position = Vector2(cabina.global_position.x, maxf(446.0, cabina.global_position.y + 8.0))
 	player.set_oculto_en_escondite(true)
 	GameManager.en_escondite = true
@@ -356,7 +359,7 @@ func _iniciar_minijuego_flechas() -> void:
 	_indice_flecha_actual = 0
 	_tiempo_qte_restante = TIEMPO_LIMITE_QTE
 
-	for i in range(4):
+	for i in range(CANTIDAD_FLECHAS_QTE):
 		var tecla = FLECHAS_POSIBLES[randi() % FLECHAS_POSIBLES.size()]
 		_secuencia_flechas.append(tecla)
 		_labels_flechas[i].text = SIMBOLOS_FLECHAS[tecla]
@@ -381,7 +384,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.keycode == _secuencia_flechas[_indice_flecha_actual]:
 				_cajas_flechas[_indice_flecha_actual].add_theme_stylebox_override("panel", _crear_estilo_caja_flecha("completada"))
 				_indice_flecha_actual += 1
-				if _indice_flecha_actual < 4:
+				if _indice_flecha_actual < CANTIDAD_FLECHAS_QTE:
 					_cajas_flechas[_indice_flecha_actual].add_theme_stylebox_override("panel", _crear_estilo_caja_flecha("actual"))
 				else:
 					_completar_minijuego()
@@ -392,6 +395,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _completar_minijuego() -> void:
 	_estado = Estado.ESCONDIDO_SEGURO
 	_panel_qte.visible = false
+	_timer_estres_calle = 0.0
 	GameManager.en_escondite = true
 	GameManager.usar_audifonos(true)
 	if perseguidor:
@@ -525,11 +529,7 @@ func _reintentar_persecucion() -> void:
 	if GameManager.esta_en_transicion:
 		return
 	_esperando_reintento = false
-	GameManager.en_escondite = false
-	GameManager.detener_audifonos(false)
-	GameManager.establecer_estres(ESTRES_INICIAL_CRISIS, false)
-	GameManager.fase_audifonos = "solo_escondite"
-	GameManager.cambiar_escena("res://scenes/levels/calle_persecucion.tscn", "inicio", false)
+	GameManager.reiniciar_prototipo()
 
 func _reproducir_impacto_sintetico(duracion: float, volumen_db: float, es_jumpscare: bool) -> void:
 	var tasa_muestreo: int = 22050

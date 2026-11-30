@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c70dj8nti607w"]
 
-[ext_resource type="Script" uid="uid://dhfm06rnijmio" path="res://scripts/nivel_spawn.gd" id="1_spawn"]
+[ext_resource type="Script" path="res://scripts/casa_pasillo.gd" id="1_spawn"]
 [ext_resource type="PackedScene" uid="uid://cg5l2uo4v27li" path="res://scenes/entities/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/entities/npc.tscn" id="3_npc"]
 [ext_resource type="PackedScene" path="res://scenes/objects/puerta.tscn" id="4_puerta"]
@@ -9,12 +9,21 @@
 [ext_resource type="Texture2D" uid="uid://cq3dfhc8156l5" path="res://assets/environments/pared_lateral_izq.png" id="7_pizq"]
 [ext_resource type="Texture2D" uid="uid://cd7jq64q27880" path="res://assets/environments/pared_lateral_der.png" id="8_pder"]
 [ext_resource type="Texture2D" uid="uid://b5ujydydhiimj" path="res://assets/sprites/luz_radial.png" id="9_luz"]
+[ext_resource type="Shader" path="res://assets/shaders/alucinacion.gdshader" id="10_shader"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lim_h"]
 size = Vector2(1152, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lim_v"]
 size = Vector2(60, 620)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_alucinacion_pasillo"]
+shader = ExtResource("10_shader")
+shader_parameter/intensidad = 0.0
+shader_parameter/velocidad_onda = 2.4
+shader_parameter/amplitud_onda = 0.0065
+shader_parameter/aberracion_max = 0.0045
+shader_parameter/color_vineta = Color(0.32, 0.04, 0.07, 1)
 
 [node name="CasaPasillo" type="Node2D" unique_id=1078986966]
 position = Vector2(1, 628)
@@ -100,4 +109,17 @@ shape = SubResource("RectangleShape2D_lim_v")
 position = Vector2(165, -195)
 
 [node name="desde_calle" type="Marker2D" parent="Spawns"]
-position = Vector2(885, -195)
+position = Vector2(930, -195)
+
+[node name="CapaAlucinacion" type="CanvasLayer" parent="."]
+layer = 10
+visible = false
+
+[node name="RectAlucinacion" type="ColorRect" parent="CapaAlucinacion"]
+material = SubResource("ShaderMaterial_alucinacion_pasillo")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

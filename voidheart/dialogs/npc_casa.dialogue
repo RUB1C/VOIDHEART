@@ -1,4 +1,7 @@
- ~ start
+~ start
+if GameManager.persecucion_completada:
+	Mamá: Te noto más pálido, cariño... respira hondo y escucha un poco tu música antes de salir a clases.
+	=> END
 if not GameManager.hablo_con_npc:
 	set GameManager.hablo_con_npc = true
 Jhonny: M...¿Mamá?
@@ -30,4 +33,9 @@ Mamá: Bien, ahora, es tu ultima semana de clase, ¿todo listo?
 - Ultima semana, ¡Lo había olvidado!
 	do GameManager.cambiar_estres(5.0)
 	Ultima semana, ¡Lo habia olvidado!
+=> END
+
+~ despertar_pasillo
+Jhonny: ¿Qué fue eso...? Parece que no fue real. Lo bueno es que tengo mis audífonos para tranquilizarme.
+set GameManager.fase_audifonos = "libres"
 => END

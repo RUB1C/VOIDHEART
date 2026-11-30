@@ -2,8 +2,10 @@ extends Node2D
 
 signal jugador_alcanzado
 
-@export var distancia_equilibrio: float = 365.0
-@export var distancia_maxima: float = 540.0
+@export var velocidad_persecucion: float = 346.0
+@export var velocidad_alcance_lejano: float = 395.0
+@export var distancia_inicial: float = 440.0
+@export var distancia_maxima: float = 545.0
 @export var distancia_captura: float = 42.0
 
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
@@ -16,7 +18,6 @@ var _pos_base_sprite: Vector2 = Vector2(0.0, -102.0)
 var _escala_base: Vector2 = Vector2(0.80, 0.81)
 var _tiempo_temblor: float = 0.0
 var _tiempo_retroceso: float = 0.0
-var _penalizacion_acercamiento: float = 0.0
 
 func _ready() -> void:
 	if sprite:
@@ -39,7 +40,7 @@ func _process(delta: float) -> void:
 	if not sprite:
 		return
 	_tiempo_temblor += delta
-	var amplitud = 3.8 if modo_estado == "persiguiendo" else 2.4
+	var amplitud = 4.0 if modo_estado == "persiguiendo" else 2.5
 	var jx = randf_range(-amplitud, amplitud) + sin(_tiempo_temblor * 37.0) * 2.2
 	var jy = randf_range(-amplitud * 0.65, amplitud * 0.65) + cos(_tiempo_temblor * 29.0) * 1.6
 	sprite.position = _pos_base_sprite + Vector2(jx, jy)
@@ -54,54 +55,42 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if modo_estado == "acechando_cabina":
-		var pos_acecho_x = objetivo.global_position.x - 135.0
-		global_position.x = move_toward(global_position.x, pos_acecho_x, 155.0 * delta)
-		global_position.y = move_toward(global_position.y, objetivo.global_position.y, 130.0 * delta)
+		var pos_acecho_x = objetivo.global_position.x - 130.0
+		global_position.x = move_toward(global_position.x, pos_acecho_x, 185.0 * delta)
+		global_position.y = move_toward(global_position.y, objetivo.global_position.y, 140.0 * delta)
 		if sprite:
 			sprite.flip_h = global_position.x > objetivo.global_position.x
 		return
 
 	if modo_estado == "retrocediendo":
 		_tiempo_retroceso += delta
-		# Pasa ligeramente cerca al inicio y luego retrocede a distancia segura antes de que Jhonny salga
-		if _tiempo_retroceso < 1.35:
-			var pos_paso_x = objetivo.global_position.x + 70.0
-			global_position.x = move_toward(global_position.x, pos_paso_x, 175.0 * delta)
+		# Pasa ligeramente de largo y luego retrocede para dar margen al salir hacia la siguiente cabina
+		if _tiempo_retroceso < 1.25:
+			var pos_paso_x = objetivo.global_position.x + 75.0
+			global_position.x = move_toward(global_position.x, pos_paso_x, 190.0 * delta)
 		else:
-			var pos_retirada_x = objetivo.global_position.x - 435.0
-			global_position.x = move_toward(global_position.x, pos_retirada_x, 235.0 * delta)
-		global_position.y = move_toward(global_position.y, objetivo.global_position.y + 18.0, 110.0 * delta)
+			var pos_retirada_x = objetivo.global_position.x - distancia_inicial
+			global_position.x = move_toward(global_position.x, pos_retirada_x, 260.0 * delta)
+		global_position.y = move_toward(global_position.y, objetivo.global_position.y + 16.0, 120.0 * delta)
 		if sprite:
-			sprite.flip_h = _tiempo_retroceso >= 1.35
+			sprite.flip_h = _tiempo_retroceso >= 1.25
 		return
 
-	# Modo normal: persiguiendo con distancia dinámica
-	_penalizacion_acercamiento = move_toward(_penalizacion_acercamiento, 0.0, 10.0 * delta)
-	var meta_dist = maxf(140.0, distancia_equilibrio - _penalizacion_acercamiento)
+	# Modo persecución activa: supera ligeramente el sprint de Jhonny (320 px/s -> 346 px/s)
+	# para mantener presión constante y recortar distancia poco a poco si no usa las cabinas
 	var dist_x = objetivo.global_position.x - global_position.x
 
-	# Evitar que quede demasiado atrás fuera de cámara
 	if dist_x > distancia_maxima:
 		global_position.x = objetivo.global_position.x - distancia_maxima
 		dist_x = distancia_maxima
 
-	var vel_jugador_x = objetivo.velocity.x
-	if vel_jugador_x >= 250.0:
-		# Si el jugador corre sin parar hacia la derecha, se mantiene a cierta distancia dinámica
-		var velocidad_x = vel_jugador_x
-		if dist_x > meta_dist + 10.0:
-			velocidad_x = vel_jugador_x + 60.0
-		elif dist_x < meta_dist - 10.0:
-			velocidad_x = vel_jugador_x - 32.0
-		global_position.x += velocidad_x * delta
-	else:
-		# Si se queda quieto, retrocede o solo camina lento, el perseguidor acorta la distancia
-		var dir_x = signf(objetivo.global_position.x - global_position.x)
-		if is_zero_approx(dir_x):
-			dir_x = 1.0
-		global_position.x += dir_x * 248.0 * delta
+	var dir_x = signf(objetivo.global_position.x - global_position.x)
+	if is_zero_approx(dir_x):
+		dir_x = 1.0
 
-	global_position.y = move_toward(global_position.y, objetivo.global_position.y, 175.0 * delta)
+	var vel_actual = velocidad_alcance_lejano if dist_x > distancia_inicial + 20.0 else velocidad_persecucion
+	global_position.x += dir_x * vel_actual * delta
+	global_position.y = move_toward(global_position.y, objetivo.global_position.y, 195.0 * delta)
 
 	if sprite:
 		sprite.flip_h = objetivo.global_position.x < global_position.x
@@ -116,23 +105,21 @@ func iniciar_acecho_cabina() -> void:
 
 func iniciar_retroceso() -> void:
 	_tiempo_retroceso = 0.0
-	_penalizacion_acercamiento = maxf(0.0, _penalizacion_acercamiento - 70.0)
 	modo_estado = "retrocediendo"
 
 func acercar_por_fallo() -> void:
 	if not objetivo:
 		return
 	modo_estado = "persiguiendo"
-	_penalizacion_acercamiento = minf(195.0, _penalizacion_acercamiento + 115.0)
-	var x_cercano = objetivo.global_position.x - 135.0
+	var x_cercano = objetivo.global_position.x - 175.0
 	if global_position.x < x_cercano:
-		global_position.x = lerpf(global_position.x, x_cercano, 0.72)
+		global_position.x = lerpf(global_position.x, x_cercano, 0.75)
 
 func reanudar_persecucion() -> void:
 	if not activo:
 		return
-	if objetivo and global_position.x > objetivo.global_position.x - 240.0:
-		global_position.x = objetivo.global_position.x - 365.0
+	if objetivo and global_position.x > objetivo.global_position.x - distancia_inicial:
+		global_position.x = objetivo.global_position.x - distancia_inicial
 	modo_estado = "persiguiendo"
 
 func detener() -> void:
