@@ -1,0 +1,224 @@
+[gd_scene format=3 uid="uid://ggc8wjgxbujl"]
+
+[ext_resource type="Script" uid="uid://d2a5gbfiqew" path="res://scripts/calle_persecucion.gd" id="1_calle"]
+[ext_resource type="Texture2D" uid="uid://b6awkgxb0bxgk" path="res://assets/environments/calle/fondo_calle.png" id="2_fondo"]
+[ext_resource type="Texture2D" uid="uid://bqd8gd6uveqgr" path="res://assets/environments/calle/suelo_calle.png" id="3_suelo"]
+[ext_resource type="PackedScene" uid="uid://cg5l2uo4v27li" path="res://scenes/entities/player.tscn" id="4_player"]
+[ext_resource type="Script" uid="uid://cgsuvjfkay4wr" path="res://scripts/perseguidor.gd" id="5_perseguidor"]
+[ext_resource type="Texture2D" uid="uid://ci03anej2ewq1" path="res://assets/player/correr/0000.png" id="6_pm3ft"]
+[ext_resource type="Shader" uid="uid://b3eq7f1qyjhha" path="res://assets/shaders/alucinacion.gdshader" id="6_shader"]
+[ext_resource type="Texture2D" uid="uid://dpungcjiyjk03" path="res://assets/player/correr/0001.png" id="7_wt57w"]
+[ext_resource type="Texture2D" uid="uid://j6ilsuafocbi" path="res://assets/player/correr/0002.png" id="8_8bcqo"]
+[ext_resource type="Texture2D" uid="uid://bjhtgt3f0my35" path="res://assets/player/correr/0003.png" id="9_se7mo"]
+[ext_resource type="Texture2D" uid="uid://bvxtldt44el54" path="res://assets/player/correr/0004.png" id="10_oj5fc"]
+[ext_resource type="Texture2D" uid="uid://bya7ghci28c4v" path="res://assets/player/correr/0005.png" id="11_3fbkd"]
+[ext_resource type="Texture2D" uid="uid://bmgg8it6fw8c2" path="res://assets/player/correr/0006.png" id="12_1wc04"]
+[ext_resource type="Texture2D" uid="uid://ck2euftwf5ppi" path="res://assets/player/correr/0007.png" id="13_u5wc3"]
+[ext_resource type="Texture2D" uid="uid://bf0j2udnn47j" path="res://assets/player/correr/0008.png" id="14_htj43"]
+[ext_resource type="Texture2D" uid="uid://d2lqpystyxqr5" path="res://assets/player/correr/0009.png" id="15_e5foy"]
+[ext_resource type="Texture2D" uid="uid://bu6qhidv7mrtd" path="res://assets/player/correr/0010.png" id="16_shut1"]
+[ext_resource type="Texture2D" uid="uid://bhmpoe8y0xa1b" path="res://assets/player/correr/0011.png" id="17_pt0kp"]
+[ext_resource type="Texture2D" uid="uid://ch7rod2lvnji6" path="res://assets/player/correr/0012.png" id="18_bgrx2"]
+[ext_resource type="Texture2D" uid="uid://c3jp4tkaxcqa" path="res://assets/player/correr/0013.png" id="19_dvqir"]
+[ext_resource type="Texture2D" uid="uid://b164eshkw6fsw" path="res://assets/player/correr/0014.png" id="20_xccgj"]
+[ext_resource type="Texture2D" uid="uid://bsyocv1v8n3wg" path="res://assets/player/correr/0015.png" id="21_2od7j"]
+[ext_resource type="Texture2D" uid="uid://dnt21yusll28x" path="res://assets/player/correr/0016.png" id="22_aq1d4"]
+[ext_resource type="Texture2D" uid="uid://dakpopy5fxivv" path="res://assets/player/correr/0017.png" id="23_bsyda"]
+[ext_resource type="Texture2D" uid="uid://xlnu3rm7lsat" path="res://assets/player/correr/0018.png" id="24_gvylc"]
+[ext_resource type="Texture2D" uid="uid://bcs7agrsnw312" path="res://assets/player/correr/0019.png" id="25_3mca1"]
+[ext_resource type="Texture2D" uid="uid://cpe6tgikl0s83" path="res://assets/player/correr/0020.png" id="26_uxck3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_perseguidor_preview"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_pm3ft")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_wt57w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_8bcqo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_se7mo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_oj5fc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_3fbkd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_1wc04")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_u5wc3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_htj43")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_e5foy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_shut1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_pt0kp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_bgrx2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_dvqir")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_xccgj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_2od7j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_aq1d4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_bsyda")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_gvylc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_3mca1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_uxck3")
+}],
+"loop": 1,
+"name": &"correr_sombra",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
+"texture": null
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 12.0
+}]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_top"]
+normal = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_bottom"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_muro_izq"]
+size = Vector2(60, 420)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_alucinacion"]
+shader = ExtResource("6_shader")
+shader_parameter/intensidad = 0.35
+shader_parameter/velocidad_onda = 2.4
+shader_parameter/amplitud_onda = 0.0065
+shader_parameter/aberracion_max = 0.0045
+shader_parameter/color_vineta = Color(0.32, 0.04, 0.07, 1)
+
+[node name="CallePersecucion" type="Node2D" unique_id=2075049515]
+script = ExtResource("1_calle")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1299670279]
+scroll_ignore_camera_zoom = true
+
+[node name="CanvasModulate" type="CanvasModulate" parent="ParallaxBackground" unique_id=1505449074]
+color = Color(0.55, 0.6, 0.7, 1)
+
+[node name="CapaFondo" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1319374084]
+motion_scale = Vector2(0.45, 1)
+motion_mirroring = Vector2(2304, 0)
+
+[node name="FondoA" type="Sprite2D" parent="ParallaxBackground/CapaFondo" unique_id=1051362807]
+texture = ExtResource("2_fondo")
+centered = false
+
+[node name="FondoB" type="Sprite2D" parent="ParallaxBackground/CapaFondo" unique_id=392229755]
+position = Vector2(1152, 0)
+texture = ExtResource("2_fondo")
+centered = false
+
+[node name="CapaSuelo" type="ParallaxLayer" parent="ParallaxBackground" unique_id=500500295]
+motion_mirroring = Vector2(2304, 0)
+
+[node name="SueloA" type="Sprite2D" parent="ParallaxBackground/CapaSuelo" unique_id=855199741]
+position = Vector2(0, 365)
+texture = ExtResource("3_suelo")
+centered = false
+
+[node name="SueloB" type="Sprite2D" parent="ParallaxBackground/CapaSuelo" unique_id=1135968192]
+position = Vector2(1152, 365)
+texture = ExtResource("3_suelo")
+centered = false
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=732690155]
+color = Color(0.52, 0.57, 0.67, 1)
+
+[node name="Capa_juego" type="Node2D" parent="." unique_id=1257976036]
+y_sort_enabled = true
+
+[node name="ContenedorCabinas" type="Node2D" parent="Capa_juego" unique_id=162671377]
+y_sort_enabled = true
+
+[node name="Player" parent="Capa_juego" unique_id=2041999246 instance=ExtResource("4_player")]
+position = Vector2(420, 495)
+
+[node name="Perseguidor" type="Node2D" parent="Capa_juego" unique_id=1265599951]
+position = Vector2(-20, 495)
+script = ExtResource("5_perseguidor")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Capa_juego/Perseguidor" unique_id=249663478]
+modulate = Color(0.05, 0.05, 0.08, 0.9)
+position = Vector2(0, -102)
+scale = Vector2(0.8, 0.81)
+sprite_frames = SubResource("SpriteFrames_perseguidor_preview")
+animation = &"correr_sombra"
+
+[node name="LimitesInfinitos" type="StaticBody2D" parent="." unique_id=441286210]
+
+[node name="LimiteSuperior" type="CollisionShape2D" parent="LimitesInfinitos" unique_id=998620275]
+position = Vector2(0, 384)
+shape = SubResource("WorldBoundaryShape2D_top")
+
+[node name="LimiteInferior" type="CollisionShape2D" parent="LimitesInfinitos" unique_id=1204827473]
+position = Vector2(0, 588)
+shape = SubResource("WorldBoundaryShape2D_bottom")
+
+[node name="MuroIzquierdo" type="StaticBody2D" parent="." unique_id=193323580]
+position = Vector2(-160, 500)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MuroIzquierdo" unique_id=1478458801]
+shape = SubResource("RectangleShape2D_muro_izq")
+
+[node name="CapaAlucinacion" type="CanvasLayer" parent="." unique_id=1171720684]
+layer = 10
+
+[node name="RectAlucinacion" type="ColorRect" parent="CapaAlucinacion" unique_id=1150813538]
+material = SubResource("ShaderMaterial_alucinacion")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Spawns" type="Node2D" parent="." unique_id=452802343]
+
+[node name="inicio" type="Marker2D" parent="Spawns" unique_id=1413739579]
+position = Vector2(420, 495)

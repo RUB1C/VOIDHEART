@@ -1,5 +1,16 @@
+<<<<<<< Updated upstream
  ~ start
 if not GameManager.hablo_con_npc:
+=======
+~ start
+if GameManager.persecucion_completada and GameManager.hablo_con_npc:
+	Mamá: Te noto más pálido, cariño... respira hondo y escucha un poco tu música antes de salir a clases.
+	=> END
+elif GameManager.hablo_con_npc:
+	Mamá: Ve a clase hijo, suerte.
+	=> END
+else:
+>>>>>>> Stashed changes
 	set GameManager.hablo_con_npc = true
 Jhonny: M...¿Mamá?
 Jhonny: ¿Porque te ves tan extraña mamá?
@@ -7,6 +18,7 @@ Jhonny: ¿Porque te ves tan extraña mamá?
 ???: ..Jhonny....
 Jhonny: ...¿Mamá?, me estas asustando..
 ???: .¿Jhonny?.. hijo ¡reacciona!
+do get_tree().call_group("npc_dialogo", "cambiar_animacion_npc", "idle_npc")
 ???: Aquí estoy cariño respira
 Mamá: ¿Estas bien hijo?
 Jhonny: ¿Qué pasa conmigo mami?

@@ -71,3 +71,7 @@ func _on_dialogue_ended(_resource) -> void:
 	GameManager.is_dialog = false
 	if is_player_close and indicador_e:
 		indicador_e.visible = true
+
+func cambiar_animacion_npc(nombre_anim: String) -> void:
+	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation(nombre_anim):
+		sprite.play(nombre_anim)
