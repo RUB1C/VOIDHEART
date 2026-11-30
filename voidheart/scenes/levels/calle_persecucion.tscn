@@ -1,0 +1,140 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/calle_persecucion.gd" id="1_calle"]
+[ext_resource type="Texture2D" path="res://assets/environments/calle/fondo_calle.png" id="2_fondo"]
+[ext_resource type="Texture2D" path="res://assets/environments/calle/suelo_calle.png" id="3_suelo"]
+[ext_resource type="PackedScene" uid="uid://cg5l2uo4v27li" path="res://scenes/entities/player.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/perseguidor.gd" id="5_perseguidor"]
+[ext_resource type="Shader" path="res://assets/shaders/alucinacion.gdshader" id="6_shader"]
+[ext_resource type="Texture2D" uid="uid://b0i7itnc15u2k" path="res://assets/idle/0000.png" id="7_f0"]
+[ext_resource type="Texture2D" uid="uid://b7eq3rwbmstqa" path="res://assets/idle/0070.png" id="8_f1"]
+[ext_resource type="Texture2D" uid="uid://b1s2hwijroosg" path="res://assets/idle/0100.png" id="9_f2"]
+[ext_resource type="Texture2D" uid="uid://dk4kxg2feer1n" path="res://assets/idle/0150.png" id="10_f3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_perseguidor_preview"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_f0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_f3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 12.0
+}]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_top"]
+normal = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_bottom"]
+normal = Vector2(0, -1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_muro_izq"]
+size = Vector2(60, 420)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_alucinacion"]
+shader = ExtResource("6_shader")
+shader_parameter/intensidad = 0.35
+shader_parameter/velocidad_onda = 2.4
+shader_parameter/amplitud_onda = 0.0065
+shader_parameter/aberracion_max = 0.0045
+shader_parameter/color_vineta = Color(0.32, 0.04, 0.07, 1)
+
+[node name="CallePersecucion" type="Node2D"]
+script = ExtResource("1_calle")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+scroll_ignore_camera_zoom = true
+
+[node name="CanvasModulate" type="CanvasModulate" parent="ParallaxBackground"]
+color = Color(0.55, 0.6, 0.7, 1)
+
+[node name="CapaFondo" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.45, 1)
+motion_mirroring = Vector2(2304, 0)
+
+[node name="FondoA" type="Sprite2D" parent="ParallaxBackground/CapaFondo"]
+texture = ExtResource("2_fondo")
+centered = false
+
+[node name="FondoB" type="Sprite2D" parent="ParallaxBackground/CapaFondo"]
+position = Vector2(1152, 0)
+texture = ExtResource("2_fondo")
+centered = false
+
+[node name="CapaSuelo" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_mirroring = Vector2(2304, 0)
+
+[node name="SueloA" type="Sprite2D" parent="ParallaxBackground/CapaSuelo"]
+position = Vector2(0, 365)
+texture = ExtResource("3_suelo")
+centered = false
+
+[node name="SueloB" type="Sprite2D" parent="ParallaxBackground/CapaSuelo"]
+position = Vector2(1152, 365)
+texture = ExtResource("3_suelo")
+centered = false
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.52, 0.57, 0.67, 1)
+
+[node name="Capa_juego" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="ContenedorCabinas" type="Node2D" parent="Capa_juego"]
+y_sort_enabled = true
+
+[node name="Player" parent="Capa_juego" instance=ExtResource("4_player")]
+position = Vector2(420, 495)
+
+[node name="Perseguidor" type="Node2D" parent="Capa_juego"]
+position = Vector2(55, 495)
+script = ExtResource("5_perseguidor")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Capa_juego/Perseguidor"]
+modulate = Color(0.05, 0.05, 0.08, 0.9)
+position = Vector2(0, -102)
+scale = Vector2(0.8, 0.81)
+sprite_frames = SubResource("SpriteFrames_perseguidor_preview")
+animation = &"idle"
+
+[node name="LimitesInfinitos" type="StaticBody2D" parent="."]
+
+[node name="LimiteSuperior" type="CollisionShape2D" parent="LimitesInfinitos"]
+position = Vector2(0, 384)
+shape = SubResource("WorldBoundaryShape2D_top")
+
+[node name="LimiteInferior" type="CollisionShape2D" parent="LimitesInfinitos"]
+position = Vector2(0, 588)
+shape = SubResource("WorldBoundaryShape2D_bottom")
+
+[node name="MuroIzquierdo" type="StaticBody2D" parent="."]
+position = Vector2(-160, 500)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MuroIzquierdo"]
+shape = SubResource("RectangleShape2D_muro_izq")
+
+[node name="CapaAlucinacion" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="RectAlucinacion" type="ColorRect" parent="CapaAlucinacion"]
+material = SubResource("ShaderMaterial_alucinacion")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="inicio" type="Marker2D" parent="Spawns"]
+position = Vector2(420, 495)

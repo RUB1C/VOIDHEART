@@ -34,6 +34,7 @@ var _tiempo_cooldown_restante: float = 0.0
 
 var is_dialog: bool = false
 var hablo_con_npc: bool = false
+var persecucion_completada: bool = false
 var esta_en_transicion: bool = false
 var spawn_id: String = "inicio"
 var prototipo_finalizado: bool = false
@@ -217,6 +218,15 @@ func cambiar_estres(delta_valor: float, mostrar_destello: bool = true) -> void:
 		estres_cambiado.emit(estres)
 		_actualizar_hud()
 
+func establecer_estres(nuevo_valor: float, mostrar_destello: bool = false) -> void:
+	var nuevo = clampf(nuevo_valor, ESTRES_MIN, ESTRES_MAX)
+	var subio = nuevo > estres
+	estres = nuevo
+	if mostrar_destello:
+		_mostrar_destello_estres(subio)
+	estres_cambiado.emit(estres)
+	_actualizar_hud()
+
 func _mostrar_destello_estres(subio: bool) -> void:
 	if not _rect_destello:
 		return
@@ -286,25 +296,39 @@ func equipar_audifonos() -> void:
 	audifonos_equipados.emit()
 	_actualizar_hud()
 
-func usar_audifonos() -> void:
+func usar_audifonos(forzar: bool = false) -> void:
+	if forzar:
+		tiene_audifonos = true
+		_tiempo_cooldown_restante = 0.0
 	if not tiene_audifonos or audifonos_activos:
 		return
-	if fase_audifonos == "bloqueados":
-		_actualizar_hud()
-		_resaltar_aviso_audifonos()
-		return
-	if fase_audifonos == "solo_escondite" and not en_escondite:
-		_actualizar_hud()
-		_resaltar_aviso_audifonos()
-		return
-	if _tiempo_cooldown_restante > 0.0:
-		return
+	if not forzar:
+		if fase_audifonos == "bloqueados":
+			_actualizar_hud()
+			_resaltar_aviso_audifonos()
+			return
+		if fase_audifonos == "solo_escondite" and not en_escondite:
+			_actualizar_hud()
+			_resaltar_aviso_audifonos()
+			return
+		if _tiempo_cooldown_restante > 0.0:
+			return
 	audifonos_activos = true
 	_tiempo_uso_restante = DURACION_AUDIFONOS
 	_actualizar_volumen_ambiente(true)
 	reproducir_sfx("res://assets/audio/sfx/sfx_equipar_audifonos.wav", -9.0)
 	audifonos_estado_cambiado.emit(true)
 	_actualizar_hud()
+
+func detener_audifonos(iniciar_cooldown: bool = false) -> void:
+	if audifonos_activos:
+		audifonos_activos = false
+		_tiempo_uso_restante = 0.0
+		if iniciar_cooldown:
+			_tiempo_cooldown_restante = COOLDOWN_AUDIFONOS
+		_actualizar_volumen_ambiente(true)
+		audifonos_estado_cambiado.emit(false)
+		_actualizar_hud()
 
 func cambiar_escena(ruta_escena: String, nuevo_spawn: String = "inicio", reproducir_puerta: bool = true) -> void:
 	if esta_en_transicion:
@@ -364,6 +388,7 @@ func reiniciar_prototipo() -> void:
 		_rect_destello.color.a = 0.0
 	estres = 35.0
 	hablo_con_npc = false
+	persecucion_completada = false
 	is_dialog = false
 	spawn_id = "inicio"
 	_capa_hud.visible = true

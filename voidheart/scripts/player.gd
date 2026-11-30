@@ -11,6 +11,8 @@ extends CharacterBody2D
 
 var _tiempo_paso: float = 0.0
 var _pulso_luz: float = 0.0
+var movimiento_bloqueado: bool = false
+var oculto_en_escondite: bool = false
 
 func _ready() -> void:
 	_reproducir_animacion("idle")
@@ -53,17 +55,27 @@ func _reproducir_animacion(nombre_anim: String) -> void:
 		if sprite.animation != nombre_anim or not sprite.is_playing():
 			sprite.play(nombre_anim)
 
+func set_oculto_en_escondite(oculto: bool) -> void:
+	oculto_en_escondite = oculto
+	movimiento_bloqueado = oculto
+	velocity = Vector2.ZERO
+	if sonido_pasos and sonido_pasos.playing:
+		sonido_pasos.stop()
+	if sprite:
+		sprite.visible = not oculto
+
 func _physics_process(delta: float) -> void:
 	if luz_audifonos and GameManager.audifonos_activos:
 		_pulso_luz += delta * 2.5
 		luz_audifonos.energy = 1.15 + sin(_pulso_luz) * 0.2
 
-	if GameManager.is_dialog or GameManager.esta_en_transicion:
+	if GameManager.is_dialog or GameManager.esta_en_transicion or movimiento_bloqueado or oculto_en_escondite:
 		velocity = Vector2.ZERO
 		if sonido_pasos and sonido_pasos.playing:
 			sonido_pasos.stop()
 		_reproducir_animacion("idle")
-		move_and_slide()
+		if not oculto_en_escondite:
+			move_and_slide()
 		return
 
 	var direction_x := Input.get_axis("izquierda", "derecha")

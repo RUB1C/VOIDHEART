@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/cabina_escondite.gd" id="1_cabina"]
+[ext_resource type="Texture2D" path="res://assets/environments/calle/cabina_escondite.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://b5ujydydhiimj" path="res://assets/sprites/luz_radial.png" id="3_luz"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cabina"]
+radius = 94.0
+
+[node name="CabinaEscondite" type="Area2D"]
+script = ExtResource("1_cabina")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 14)
+shape = SubResource("CircleShape2D_cabina")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -124)
+texture = ExtResource("2_tex")
+
+[node name="LuzCabina" type="PointLight2D" parent="."]
+position = Vector2(4, -172)
+color = Color(0.486, 0.62, 0.698, 1)
+energy = 1.15
+range_layer_min = -100
+texture = ExtResource("3_luz")
+texture_scale = 1.65
+
+[node name="Label" type="Label" parent="."]
+visible = false
+offset_left = -22.0
+offset_top = -292.0
+offset_right = 22.0
+offset_bottom = -242.0
+theme_override_colors/font_color = Color(0.486, 0.62, 0.698, 1)
+theme_override_font_sizes/font_size = 34
+text = "E"
+horizontal_alignment = 1
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]

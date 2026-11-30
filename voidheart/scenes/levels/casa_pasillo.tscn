@@ -98,3 +98,6 @@ shape = SubResource("RectangleShape2D_lim_v")
 
 [node name="desde_habitacion" type="Marker2D" parent="Spawns" unique_id=1955326595]
 position = Vector2(165, -195)
+
+[node name="desde_calle" type="Marker2D" parent="Spawns"]
+position = Vector2(885, -195)
