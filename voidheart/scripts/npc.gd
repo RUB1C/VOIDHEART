@@ -12,8 +12,8 @@ func _ready() -> void:
 	if indicador_e:
 		indicador_e.visible = false
 
-	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation("idle"):
-		sprite.play("idle")
+	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation("idle_npc_sombra"):
+		sprite.play("idle_npc_sombra")
 
 	var dm = get_node_or_null("/root/DialogueManager")
 	if dm:
