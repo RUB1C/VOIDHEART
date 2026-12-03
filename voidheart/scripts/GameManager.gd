@@ -249,6 +249,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if prototipo_finalizado and event is InputEventKey and event.pressed and event.keycode == KEY_R:
 		reiniciar_prototipo()
 		return
+
+	# Atajo DEV para saltar diálogos activos
+	if is_dialog and not esta_en_transicion:
+		var pulso_saltar: bool = (InputMap.has_action("saltar_dialogo") and event.is_action_pressed("saltar_dialogo")) or (
+			event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1
+		)
+		if pulso_saltar:
+			get_viewport().set_input_as_handled()
+			saltar_dialogo_actual()
+			return
+
 	if not prototipo_finalizado and not is_dialog and not esta_en_transicion:
 		if tiene_audifonos and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
 			usar_audifonos()
@@ -513,3 +524,33 @@ func cargar_checkpoint_persecucion() -> void:
 	var tree := get_tree()
 	if tree and checkpoint_persecucion_activo and ResourceLoader.exists(ESCENA_PERSECUCION):
 		tree.change_scene_to_file(ESCENA_PERSECUCION)
+		
+func saltar_dialogo_actual() -> void:
+	var tree := get_tree()
+	if tree:
+		for nodo in tree.get_nodes_in_group("dialogue_balloon"):
+			if is_instance_valid(nodo):
+				# Si el globo está dentro de un CanvasLayer creado por DialogueManager, libera el contenedor adecuado
+				var padre := nodo.get_parent()
+				if padre and padre != tree.root and padre is CanvasLayer and padre.get_child_count() == 1:
+					padre.queue_free()
+				else:
+					nodo.queue_free()
+
+		# Si estás en el flujo inicial de la casa y aún no se marcó que habló con el NPC
+		if not hablo_con_npc and tree.current_scene:
+			var nombre_escena := tree.current_scene.name.to_lower()
+			if nombre_escena.contains("casa") or nombre_escena.contains("habitacion"):
+				hablo_con_npc = true
+				tree.call_group("npc_dialogo", "cambiar_animacion_npc", "idle_npc")
+
+	is_dialog = false
+
+func _input(event: InputEvent) -> void:
+	if is_dialog and not esta_en_transicion:
+		var pulso_saltar: bool = (InputMap.has_action("saltar_dialogo") and event.is_action_pressed("saltar_dialogo")) or (
+			event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1
+		)
+		if pulso_saltar:
+			get_viewport().set_input_as_handled()
+			saltar_dialogo_actual()
