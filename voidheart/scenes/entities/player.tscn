@@ -837,7 +837,7 @@ animations = [{
 "speed": 24.0
 }]
 
-[node name="Player" type="CharacterBody2D" unique_id=73166647]
+[node name="Player" type="CharacterBody2D" unique_id=73166647 groups=["player"]]
 script = ExtResource("1_ucweq")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1151208202]

@@ -9,6 +9,7 @@ var is_player_close: bool = false
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 func _ready() -> void:
+	is_player_close = false
 	if indicador_e:
 		indicador_e.visible = false
 
@@ -50,6 +51,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_iniciar_dialogo()
 
+
+
 func _iniciar_dialogo() -> void:
 	var dm = get_node_or_null("/root/DialogueManager")
 	if dm and ResourceLoader.exists(ruta_dialogo):
@@ -58,8 +61,8 @@ func _iniciar_dialogo() -> void:
 			if indicador_e:
 				indicador_e.visible = false
 			dm.show_dialogue_balloon(recurso, titulo_inicio)
-	else:
-		push_warning("No se encontró DialogueManager o el archivo de diálogo en: " + ruta_dialogo)
+			return
+	push_warning("No se encontró DialogueManager o el archivo de diálogo en: " + ruta_dialogo)
 
 func _on_dialogue_started(_resource) -> void:
 	GameManager.is_dialog = true
@@ -71,3 +74,7 @@ func _on_dialogue_ended(_resource) -> void:
 	GameManager.is_dialog = false
 	if is_player_close and indicador_e:
 		indicador_e.visible = true
+
+func cambiar_animacion_npc(nombre_anim: String) -> void:
+	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation(nombre_anim):
+		sprite.play(nombre_anim)

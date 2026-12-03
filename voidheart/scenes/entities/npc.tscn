@@ -589,7 +589,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_body"]
 size = Vector2(44, 22)
 
-[node name="NPC" type="Area2D" unique_id=211300415]
+[node name="NPC" type="Area2D" unique_id=211300415 groups=["npc_dialogo"]]
 script = ExtResource("1_npc")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1929010920]
