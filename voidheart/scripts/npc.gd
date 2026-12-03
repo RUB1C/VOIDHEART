@@ -13,8 +13,10 @@ func _ready() -> void:
 	if indicador_e:
 		indicador_e.visible = false
 
-	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation("idle_npc_sombra"):
-		sprite.play("idle_npc_sombra")
+	if sprite and sprite.sprite_frames:
+		var anim_inicial = "idle_npc" if GameManager.hablo_con_npc else "idle_npc_sombra"
+		if sprite.sprite_frames.has_animation(anim_inicial):
+			sprite.play(anim_inicial)
 
 	var dm = get_node_or_null("/root/DialogueManager")
 	if dm:

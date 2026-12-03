@@ -494,3 +494,22 @@ func reiniciar_prototipo() -> void:
 	tween_in.tween_property(_rect_negro, "modulate:a", 0.0, 0.45)
 	await tween_in.finished
 	esta_en_transicion = false
+
+const ESCENA_PERSECUCION := "res://scenes/levels/calle_persecucion.tscn"
+
+var checkpoint_persecucion_activo: bool = false
+var escena_checkpoint: String = ""
+
+func activar_checkpoint_persecucion() -> void:
+	checkpoint_persecucion_activo = true
+	escena_checkpoint = ESCENA_PERSECUCION
+	hablo_con_npc = true
+	is_dialog = false
+	esta_en_transicion = false
+
+func cargar_checkpoint_persecucion() -> void:
+	is_dialog = false
+	esta_en_transicion = false
+	var tree := get_tree()
+	if tree and checkpoint_persecucion_activo and ResourceLoader.exists(ESCENA_PERSECUCION):
+		tree.change_scene_to_file(ESCENA_PERSECUCION)
