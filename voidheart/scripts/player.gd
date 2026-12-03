@@ -100,7 +100,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y = move_toward(velocity.y, 0, friction * (move_speed * delta * 5))
 
 	if velocity.length() > 15.0:
-		_reproducir_animacion("caminar")
+		if corriendo:
+			_reproducir_animacion("correr")
+		else:
+			_reproducir_animacion("caminar")
 	else:
 		_reproducir_animacion("idle")
 
