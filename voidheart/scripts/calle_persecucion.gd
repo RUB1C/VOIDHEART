@@ -63,6 +63,7 @@ var _label_muerte_subtitulo: Label
 var _player_sfx_escena: AudioStreamPlayer
 
 func _ready() -> void:
+	GameManager.activar_checkpoint_persecucion()
 	randomize()
 	_player_sfx_escena = AudioStreamPlayer.new()
 	add_child(_player_sfx_escena)
@@ -373,10 +374,16 @@ func _iniciar_minijuego_flechas() -> void:
 	_panel_qte.visible = true
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _esperando_reintento and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
-		get_viewport().set_input_as_handled()
-		_reintentar_persecucion()
-		return
+	if _esperando_reintento or _esperando_reinicio:
+		var pulso_reinicio : bool= event.is_action_pressed("reiniciar") or (
+			event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R
+		)
+		if pulso_reinicio:
+			_esperando_reintento = false
+			_esperando_reinicio = false
+			get_viewport().set_input_as_handled()
+			_reintentar_persecucion()
+			return
 
 	if _estado == Estado.EN_QTE and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode in FLECHAS_POSIBLES:
@@ -453,15 +460,18 @@ func _on_perseguidor_alcanzo_jugador() -> void:
 		return
 	_activar_derrota_perseguidor()
 
+var _esperando_reinicio: bool = false
+
 func _activar_derrota_perseguidor() -> void:
 	_estado = Estado.DERROTA
+	_esperando_reinicio = false
 	_panel_qte.visible = false
 	GameManager.en_escondite = false
 	GameManager.detener_audifonos(false)
 	if perseguidor:
 		perseguidor.detener()
 	if player:
-		player.movimiento_bloqueado = true
+		player.set_oculto_en_escondite(false)
 
 	# Jumpscare de 0.6s: flash oscuro/rojizo + zoom brusco de la sombra + sonido fuerte
 	_contenedor_muerte.visible = true
@@ -472,6 +482,8 @@ func _activar_derrota_perseguidor() -> void:
 
 	var tiempo_js: float = 0.0
 	while tiempo_js < 0.6:
+		if not is_inside_tree() or get_tree() == null:
+			return
 		var dt = get_process_delta_time()
 		tiempo_js += dt
 		var t = clampf(tiempo_js / 0.6, 0.0, 1.0)
@@ -486,9 +498,12 @@ func _activar_derrota_perseguidor() -> void:
 		var pulso_flash = 0.85 if int(tiempo_js * 28.0) % 2 == 0 else 0.96
 		_rect_fondo_muerte.color = Color(0.043, 0.055, 0.078, pulso_flash).lerp(Color(0.55, 0.05, 0.09, 0.95), 1.0 - t)
 		await get_tree().process_frame
+		if not is_inside_tree() or get_tree() == null:
+			return
 
 	_sprite_jumpscare.visible = false
 	_mostrar_pantalla_muerte("LA SOMBRA TE ALCANZÓ")
+	_esperando_reinicio = true
 
 func _activar_derrota_colapso() -> void:
 	if _estado == Estado.VICTORIA or _estado == Estado.DERROTA:
@@ -522,14 +537,17 @@ func _mostrar_pantalla_muerte(motivo: String) -> void:
 	_rect_fondo_muerte.color = Color(0.043, 0.055, 0.078, 0.98)
 	_label_muerte_titulo.text = motivo
 	_label_muerte_titulo.visible = true
+	_label_muerte_subtitulo.text = "[R para reintentar desde el checkpoint]"
 	_label_muerte_subtitulo.visible = true
 	_esperando_reintento = true
+	_esperando_reinicio = true
 
 func _reintentar_persecucion() -> void:
 	if GameManager.esta_en_transicion:
 		return
 	_esperando_reintento = false
-	GameManager.reiniciar_prototipo()
+	_esperando_reinicio = false
+	GameManager.cargar_checkpoint_persecucion()
 
 func _reproducir_impacto_sintetico(duracion: float, volumen_db: float, es_jumpscare: bool) -> void:
 	var tasa_muestreo: int = 22050
@@ -562,3 +580,5 @@ func _reproducir_impacto_sintetico(duracion: float, volumen_db: float, es_jumpsc
 	_player_sfx_escena.stream = wav
 	_player_sfx_escena.volume_db = volumen_db
 	_player_sfx_escena.play()
+	
+	

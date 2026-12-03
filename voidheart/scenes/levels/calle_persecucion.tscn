@@ -6,16 +6,15 @@
 [ext_resource type="PackedScene" uid="uid://cg5l2uo4v27li" path="res://scenes/entities/player.tscn" id="4_player"]
 [ext_resource type="Script" uid="uid://cgsuvjfkay4wr" path="res://scripts/perseguidor.gd" id="5_perseguidor"]
 [ext_resource type="Shader" uid="uid://b3eq7f1qyjhha" path="res://assets/shaders/alucinacion.gdshader" id="6_shader"]
-[ext_resource type="Texture2D" uid="uid://b0i7itnc15u2k" path="res://assets/idle/0000.png" id="7_f0"]
-[ext_resource type="Texture2D" uid="uid://b7eq3rwbmstqa" path="res://assets/idle/0070.png" id="8_f1"]
-[ext_resource type="Texture2D" uid="uid://b1s2hwijroosg" path="res://assets/idle/0100.png" id="9_f2"]
-[ext_resource type="Texture2D" uid="uid://dk4kxg2feer1n" path="res://assets/idle/0150.png" id="10_f3"]
+[ext_resource type="Texture2D" uid="uid://c1co18yxpxjwg" path="res://assets/player/idle/0070.png" id="8_f1"]
+[ext_resource type="Texture2D" uid="uid://767hb73lrq70" path="res://assets/player/idle/0100.png" id="9_f2"]
+[ext_resource type="Texture2D" uid="uid://dtugi14pv6scv" path="res://assets/player/idle/0150.png" id="10_f3"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_perseguidor_preview"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("7_f0")
+"texture": ExtResource("8_f1")
 }, {
 "duration": 1.0,
 "texture": ExtResource("8_f1")
