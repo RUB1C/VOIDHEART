@@ -37,6 +37,7 @@ var _calma_total_activa: bool = false
 var _tasa_calma_total: float = 8.0
 
 var is_dialog: bool = false
+var tutorial_completado: bool = false
 var hablo_con_npc: bool = false
 var persecucion_completada: bool = false
 var despertar_mostrado: bool = false
@@ -65,12 +66,34 @@ var _label_aviso_hud: Label
 var _tween_aviso_hud: Tween
 
 func _ready() -> void:
+	_configurar_controles_flechas()
 	_crear_hud()
 	_crear_transicion()
 	_sfx_player = AudioStreamPlayer.new()
 	add_child(_sfx_player)
 	_configurar_ambiente()
 	_actualizar_hud()
+
+func _configurar_controles_flechas() -> void:
+	var mapeo := {
+		"izquierda": KEY_LEFT,
+		"derecha": KEY_RIGHT,
+		"arriba": KEY_UP,
+		"abajo": KEY_DOWN,
+	}
+	for accion in mapeo:
+		if not InputMap.has_action(accion):
+			continue
+		var keycode: Key = mapeo[accion] as Key
+		var ya_existe := false
+		for ev in InputMap.action_get_events(accion):
+			if ev is InputEventKey and (ev.keycode == keycode or ev.physical_keycode == keycode):
+				ya_existe = true
+				break
+		if not ya_existe:
+			var nuevo_ev := InputEventKey.new()
+			nuevo_ev.keycode = keycode
+			InputMap.action_add_event(accion, nuevo_ev)
 
 func _configurar_ambiente() -> void:
 	_ambiente_player = AudioStreamPlayer.new()
@@ -169,6 +192,7 @@ func _crear_hud() -> void:
 	_panel_aviso_hud.visible = false
 	_panel_aviso_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel_aviso_hud.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_panel_aviso_hud.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel_aviso_hud.offset_left = -260.0
 	_panel_aviso_hud.offset_right = 260.0
 	_panel_aviso_hud.offset_top = -92.0
@@ -261,7 +285,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	if not prototipo_finalizado and not is_dialog and not esta_en_transicion:
-		if tiene_audifonos and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
+		if tiene_audifonos and event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q):
 			usar_audifonos()
 
 func cambiar_estres(delta_valor: float, mostrar_destello: bool = true) -> void:
@@ -492,6 +516,8 @@ func reiniciar_prototipo() -> void:
 	if _panel_aviso_hud:
 		_panel_aviso_hud.visible = false
 	estres = 35.0
+	# Si el jugador ya completó el tutorial una vez en la sesión, se conserva en true
+	tutorial_completado = tutorial_completado
 	hablo_con_npc = false
 	persecucion_completada = false
 	despertar_mostrado = false

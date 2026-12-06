@@ -3,6 +3,7 @@ extends Area2D
 @export_file("*.tscn") var escena_destino: String = ""
 @export var spawn_destino: String = "inicio"
 @export var es_salida_final: bool = false
+@export var requiere_tutorial: bool = false
 
 var jugador_en_zona: bool = false
 @onready var indicador_e: Label = $Label
@@ -24,7 +25,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if es_salida_final:
 			_intentar_salida_final()
 		elif escena_destino != "":
+			if not GameManager.tutorial_completado and (requiere_tutorial or _es_puerta_habitacion()):
+				GameManager.mostrar_aviso_hud("Completa los controles básicos antes de salir de la habitación.")
+				return
 			GameManager.cambiar_escena(escena_destino, spawn_destino, true)
+
+func _es_puerta_habitacion() -> bool:
+	var escena_actual = get_tree().current_scene
+	return escena_actual != null and escena_actual.scene_file_path.ends_with("habitacion.tscn")
 
 func _intentar_salida_final() -> void:
 	if not GameManager.persecucion_completada:
