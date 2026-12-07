@@ -10,16 +10,23 @@ signal jugador_alcanzado
 
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 
+const INCREMENTO_VELOCIDAD_CABINA: float = 0.08
+
 var objetivo: CharacterBody2D = null
 var activo: bool = true
 var modo_estado: String = "persiguiendo"
 
+var _cabinas_superadas: int = 0
+var _velocidad_persecucion_base: float = 346.0
+var _velocidad_alcance_base: float = 395.0
 var _pos_base_sprite: Vector2 = Vector2(0.0, -102.0)
 var _escala_base: Vector2 = Vector2(0.80, 0.81)
 var _tiempo_temblor: float = 0.0
 var _tiempo_retroceso: float = 0.0
 
 func _ready() -> void:
+	_velocidad_persecucion_base = velocidad_persecucion
+	_velocidad_alcance_base = velocidad_alcance_lejano
 	if sprite:
 		_pos_base_sprite = sprite.position
 		_escala_base = sprite.scale
@@ -106,6 +113,12 @@ func iniciar_acecho_cabina() -> void:
 func iniciar_retroceso() -> void:
 	_tiempo_retroceso = 0.0
 	modo_estado = "retrocediendo"
+
+func registrar_cabina_superada() -> void:
+	_cabinas_superadas += 1
+	var factor_velocidad: float = 1.0 + float(_cabinas_superadas) * INCREMENTO_VELOCIDAD_CABINA
+	velocidad_persecucion = _velocidad_persecucion_base * factor_velocidad
+	velocidad_alcance_lejano = _velocidad_alcance_base * factor_velocidad
 
 func acercar_por_fallo() -> void:
 	if not objetivo:

@@ -90,6 +90,9 @@ y_sort_enabled = true
 [node name="ContenedorCabinas" type="Node2D" parent="Capa_juego" unique_id=162671377]
 y_sort_enabled = true
 
+[node name="ContenedorObstaculos" type="Node2D" parent="Capa_juego" unique_id=162671378]
+y_sort_enabled = true
+
 [node name="Player" parent="Capa_juego" unique_id=2041999246 instance=ExtResource("4_player")]
 position = Vector2(420, 495)
 
