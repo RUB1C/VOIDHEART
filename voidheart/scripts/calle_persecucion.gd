@@ -16,7 +16,7 @@ enum TipoQTE {
 
 const ESCENA_CABINA: PackedScene = preload("res://scenes/objects/cabina_escondite.tscn")
 const INTERVALO_ESTRES_CALLE: float = 6.5
-const AUMENTO_ESTRES_CALLE: float = 5.0
+const AUMENTO_ESTRES_CALLE: float = 2.5
 const CANTIDAD_FLECHAS_QTE: int = 6
 const TIEMPO_LIMITE_QTE: float = 3.2
 const PULSO_ACIERTOS_OBJETIVO: int = 3
@@ -29,9 +29,9 @@ const MASH_OBJETIVO_QTE: int = 12
 const DISTANCIA_MIN_CABINAS: float = 2620.0
 const DISTANCIA_MAX_CABINAS: float = 2860.0
 const MARGEN_DESPEJADO_CABINA: float = 280.0
-const DURACION_RALENTIZACION: float = 0.6
+const DURACION_RALENTIZACION: float = 0.2
 const FACTOR_RALENTIZACION: float = 0.55
-const ESTRES_GOLPE_OBSTACULO: float = 3.0
+const ESTRES_GOLPE_OBSTACULO: float = 2.0
 
 const UMBRAL_VICTORIA_ESTRES: float = 50.0
 const ESTRES_INICIAL_CRISIS: float = 70.0
@@ -66,7 +66,7 @@ var _esperando_reintento: bool = false
 var _esperando_reinicio: bool = false
 
 # Ralentización temporal por obstáculos
-var _velocidad_base_player: float = 200.0
+var _velocidad_base_player: float = 300.0
 var _timer_ralentizacion: float = 0.0
 
 # Estado compartido de minijuegos QTE

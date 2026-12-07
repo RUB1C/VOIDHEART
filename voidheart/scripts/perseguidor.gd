@@ -2,23 +2,23 @@ extends Node2D
 
 signal jugador_alcanzado
 
-@export var velocidad_persecucion: float = 346.0
-@export var velocidad_alcance_lejano: float = 395.0
+@export var velocidad_persecucion: float = 330.0
+@export var velocidad_alcance_lejano: float = 350.0
 @export var distancia_inicial: float = 440.0
 @export var distancia_maxima: float = 545.0
 @export var distancia_captura: float = 42.0
 
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 
-const INCREMENTO_VELOCIDAD_CABINA: float = 0.08
+const INCREMENTO_VELOCIDAD_CABINA: float = 0.05
 
 var objetivo: CharacterBody2D = null
 var activo: bool = true
 var modo_estado: String = "persiguiendo"
 
 var _cabinas_superadas: int = 0
-var _velocidad_persecucion_base: float = 346.0
-var _velocidad_alcance_base: float = 395.0
+var _velocidad_persecucion_base: float = 330.0
+var _velocidad_alcance_base: float = 350.0
 var _pos_base_sprite: Vector2 = Vector2(0.0, -102.0)
 var _escala_base: Vector2 = Vector2(0.80, 0.81)
 var _tiempo_temblor: float = 0.0
